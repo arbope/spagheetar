@@ -146,6 +146,16 @@ export default function Tuner({ setShowTuner, showTuner }: TunerProps) {
     };
   }, [setShowTuner]);
 
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && showTuner) {
+        setShowTuner(false);
+      }
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [showTuner, setShowTuner]);
+
   return (
     <>
       <div

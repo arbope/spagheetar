@@ -22,6 +22,9 @@ const GuitarApp = ({
 	handleActiveStringsChange: handleSliderChange,
 	mutedFrets,
 	handleFretSliderChange,
+	onEnterDetection,
+	onStringSliderDragStart,
+	onFretSliderDragStart,
 }: {
 	mode: keyof typeof modes;
 	setMode: React.Dispatch<React.SetStateAction<keyof typeof modes>>;
@@ -46,6 +49,9 @@ const GuitarApp = ({
 	setActiveStrings: React.Dispatch<React.SetStateAction<boolean[]>>;
 	mutedFrets: [number, number][];
 	handleFretSliderChange: (index: number, newRange: [number, number]) => void;
+	onEnterDetection?: (interval: number, root: string) => void;
+	onStringSliderDragStart?: () => void;
+	onFretSliderDragStart?: () => void;
 }) => {
 	return (
 		<div>
@@ -73,6 +79,8 @@ const GuitarApp = ({
 					activeStrings={activeStrings}
 					handleFretSliderChange={handleFretSliderChange}
 					mutedFrets={mutedFrets}
+					onEnterDetection={onEnterDetection}
+					onFretSliderDragStart={onFretSliderDragStart}
 				/>
 
 				{sliderRanges.map((range, idx) => (
@@ -82,6 +90,7 @@ const GuitarApp = ({
 						strings={strings}
 						range={range}
 						onChange={handleSliderChange}
+						onDragStart={onStringSliderDragStart}
 					/>
 				))}
 			</div>

@@ -1,13 +1,13 @@
 "use client";
 import React from "react";
-import RangeSlider from "react-range-slider-input";
-import "react-range-slider-input/dist/style.css";
+import ModRangeSlider from "./modRangeSlider";
 
 interface MuterProps {
 	sliderIndex: number;
 	strings: number;
 	range: [number, number];
 	onChange: (index: number, newRange: [number, number]) => void;
+	onDragStart?: () => void;
 }
 
 const StringMuter: React.FC<MuterProps> = ({
@@ -15,17 +15,19 @@ const StringMuter: React.FC<MuterProps> = ({
 	strings,
 	range,
 	onChange,
+	onDragStart,
 }) => {
 	return (
 		<div className="min-h-max w-1 ml-2.5 mt-15 mb-4 flex items-center justify-center">
-			<RangeSlider
+			<ModRangeSlider
 				className="thin-slider"
 				min={0}
 				max={strings}
-				step={1}
 				value={range}
 				orientation="vertical"
-				onInput={(val: [number, number]) => onChange(sliderIndex, val)}
+				onChange={(val) => onChange(sliderIndex, val)}
+				onDragStart={onDragStart}
+				ariaLabel={[`String range start`, `String range end`]}
 			/>
 		</div>
 	);

@@ -90,6 +90,12 @@ body {
 	box-sizing: border-box;
 }
 
+/* Wrapper around sliders for keyboard modifiers: make it boxless so it never
+   alters the slider's own layout (vertical sliders rely on height:100%). */
+.mod-slider-wrap {
+	display: contents;
+}
+
 /* Unified Thin Slider Style */
 .thin-slider {
 	background-color: transparent !important;

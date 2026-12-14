@@ -11,8 +11,7 @@ import {
 	getContrastingTextColor,
 	intervalNames,
 } from "../constants";
-import RangeSlider from "react-range-slider-input";
-import "react-range-slider-input/dist/style.css";
+import ModRangeSlider from "./modRangeSlider";
 
 interface FretboardProps {
 	strings: number;
@@ -28,6 +27,8 @@ interface FretboardProps {
 	activeStrings: boolean[];
 	mutedFrets: [number, number][]; // Change to array
 	handleFretSliderChange: (index: number, newRange: [number, number]) => void; // Add this
+	onEnterDetection?: (interval: number, root: string) => void;
+	onFretSliderDragStart?: () => void;
 }
 
 const Fretboard: React.FC<FretboardProps> = ({
@@ -44,6 +45,8 @@ const Fretboard: React.FC<FretboardProps> = ({
 	activeStrings,
 	handleFretSliderChange,
 	mutedFrets,
+	onEnterDetection,
+	onFretSliderDragStart,
 }) => {
 	const [hoveredInterval, setHoveredInterval] = useState<number | null>(null);
 	const [mousePos, setMousePos] = useState<{ x: number; y: number }>({
@@ -72,12 +75,10 @@ const Fretboard: React.FC<FretboardProps> = ({
 	};
 
 	const handleFretClick = (fret: number, stringIndex: number) => {
-		if (mode !== "custom" && mode !== "detection") return;
-		if (!onToggleCustomInterval) return;
-		if (!onToggleDetectionInterval) return;
-
 		const interval = calculateInterval(fret, stringIndex);
+
 		if (mode === "custom") {
+			if (!onToggleCustomInterval) return;
 			if (customIntervals.length === 0) {
 				const rawNote = notes[(interval + keyShift) % 12];
 				setRoot(rawNote.toLowerCase());
@@ -85,7 +86,11 @@ const Fretboard: React.FC<FretboardProps> = ({
 			} else {
 				onToggleCustomInterval(interval);
 			}
-		} else {
+			return;
+		}
+
+		if (mode === "detection") {
+			if (!onToggleDetectionInterval) return;
 			if (detectionIntervals.length === 0) {
 				const rawNote = notes[(interval + keyShift) % 12];
 				setRoot(rawNote.toLowerCase());
@@ -93,7 +98,12 @@ const Fretboard: React.FC<FretboardProps> = ({
 			} else {
 				onToggleDetectionInterval(interval);
 			}
+			return;
 		}
+
+		// Any other key/scale: switch to detection, carrying the current scale's
+		// notes plus the clicked note.
+		onEnterDetection?.(interval, root);
 	};
 
 	const handleMouseEnter = (fret: number, stringIndex: number) => {
@@ -190,16 +200,15 @@ const Fretboard: React.FC<FretboardProps> = ({
 			)}
 			<div className="ml-2 pt-2.5 flex flex-col gap-2">
 				{mutedFrets.map((range, idx) => (
-					<RangeSlider
+					<ModRangeSlider
 						key={idx}
 						className="thin-slider"
 						min={0}
 						max={frets}
-						step={1}
 						value={range}
-						onInput={(val: [number, number]) =>
-							handleFretSliderChange(idx, val)
-						}
+						onChange={(val) => handleFretSliderChange(idx, val)}
+						onDragStart={onFretSliderDragStart}
+						ariaLabel={[`Fret range start`, `Fret range end`]}
 					/>
 				))}
 			</div>
